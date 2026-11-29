@@ -7,7 +7,7 @@ import {
   useState,
 } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { SITE_BASE_URL } from '../config.js';
+import { siteSessionRedirectUrl } from '../config.js';
 import * as authApi from '../api/auth.js';
 import { resetRecruiterDirectory } from '../lib/recruiterDirectory.js';
 import { resetReferenceCache } from '../lib/referenceCache.js';
@@ -49,7 +49,7 @@ export function AuthProvider({ children }) {
         if (cancelled) return;
         if (session?.redirectToSite) {
           redirecting = true;
-          window.location.replace(SITE_BASE_URL);
+          window.location.replace(siteSessionRedirectUrl());
           return;
         }
         resetUnauthorizedRedirect();
