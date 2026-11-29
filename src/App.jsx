@@ -18,6 +18,7 @@ import { RecruitmentRequestDetail } from './pages/RecruitmentRequestDetail.jsx';
 import { Projects } from './pages/Projects.jsx';
 import { ProjectDetail } from './pages/ProjectDetail.jsx';
 import { Storage } from './pages/Storage.jsx';
+import { CareerVideo } from './pages/CareerVideo.jsx';
 
 const Dashboard = lazy(() =>
   import('./pages/Dashboard.jsx').then((m) => ({ default: m.Dashboard }))
@@ -122,6 +123,7 @@ export default function App() {
             <Route path="/projects" element={<Projects />} />
             <Route path="/projects/:id" element={<ProjectDetail />} />
             <Route path="/storage" element={<Storage />} />
+            <Route path="/career-video" element={<CareerVideo />} />
           </Route>
         </Route>
       </Route>
