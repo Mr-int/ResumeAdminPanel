@@ -38,6 +38,21 @@ export const SITE_BASE_URL = String(
   import.meta.env.VITE_SITE_URL || 'https://singularity-resume.ru'
 ).replace(/\/$/, '');
 
+/**
+ * Куда увести студента или работодателя, если они открыли админку.
+ * На проде и при заданном VITE_SITE_URL адрес прежний.
+ * Локально cookie общая для всех портов localhost, а VITE_SITE_URL часто пуст:
+ * без этой ветки сессия сайта уходила на прод.
+ */
+export function siteSessionRedirectUrl() {
+  const configured = import.meta.env.VITE_SITE_URL;
+  if (configured != null && String(configured).trim() !== '') {
+    return String(configured).replace(/\/$/, '');
+  }
+  if (import.meta.env.DEV) return 'http://localhost:5173';
+  return SITE_BASE_URL;
+}
+
 function normalizePrefix(value) {
   const raw = String(value ?? '').trim();
   if (!raw || raw === '/') return '';

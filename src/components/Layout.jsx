@@ -26,6 +26,7 @@ const ADMIN_NAV_GROUPS = [
     title: 'Контент',
     items: [
       { to: '/projects', label: 'Проекты' },
+      { to: '/career-video', label: 'Ролик' },
       { to: '/storage', label: 'Хранилище' },
     ],
   },
