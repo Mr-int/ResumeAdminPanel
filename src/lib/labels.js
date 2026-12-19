@@ -84,6 +84,38 @@ export const RECRUITMENT_RESPONSE_STATUS_LABELS = {
   REJECTED: 'Отказ',
 };
 
+export const RECRUITMENT_PAPERWORK_LABELS = {
+  SELF_EMPLOYED: 'СМЗ / ИП',
+  LABOR_CODE: 'ТК РФ',
+  OTHER: 'Другое',
+};
+
+export const RECRUITMENT_ENGAGEMENT_LABELS = {
+  FULL_TIME: 'Полная занятость',
+  PART_TIME: 'Частичная занятость',
+  PROJECT_WORK: 'Проектная работа',
+  OTHER: 'Другое',
+};
+
+export const RECRUITMENT_WEEKLY_LOAD_LABELS = {
+  UP_TO_10: 'До 10 часов',
+  H10_TO_19: '10–19 часов',
+  H20_TO_39: '20–39 часов',
+  H40_PLUS: '40 часов и больше',
+};
+
+export const RECRUITMENT_PAY_PERIOD_LABELS = {
+  HOUR: 'Час',
+  DAY: 'День',
+  MONTH: 'Месяц',
+  PROJECT: 'Проект',
+};
+
+export const RECRUITMENT_SALARY_TAX_LABELS = {
+  GROSS: 'До вычета налога',
+  NET: 'На руки',
+};
+
 export const REGISTRATION_STATUS_LABELS = {
   PENDING: 'На рассмотрении',
   APPROVED: 'Одобрена',

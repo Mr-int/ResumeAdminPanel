@@ -51,7 +51,7 @@ function uniquePositiveIds(ids) {
   return unique;
 }
 
-export function payloadFromForm(form) {
+export function payloadFromForm(form, request) {
   const companyName = form.companyName?.trim() ?? '';
   const tasks = form.tasks?.trim() ?? '';
   const qualificationRequirements = form.qualificationRequirements?.trim() ?? '';
@@ -70,7 +70,8 @@ export function payloadFromForm(form) {
     throw new Error('Укажите число студентов от 1');
   }
   if (!specialityIds.length) throw new Error('Выберите хотя бы одну специальность');
-  if (!cityIds.length) throw new Error('Выберите хотя бы один город');
+  const cityDoesNotMatter = request?.cityDoesNotMatter === true;
+  if (!cityDoesNotMatter && !cityIds.length) throw new Error('Выберите хотя бы один город');
   if (publishedFrom && publishedTo && publishedFrom > publishedTo) {
     throw new Error('Начало публикации позже её конца');
   }
@@ -79,6 +80,7 @@ export function payloadFromForm(form) {
   if (form.readyToRequestStudents === 'yes') readyToRequestStudents = true;
   if (form.readyToRequestStudents === 'no') readyToRequestStudents = false;
 
+  const paid = request?.paid === true;
   return {
     companyName,
     tasks,
@@ -93,5 +95,14 @@ export function payloadFromForm(form) {
     publishedTo,
     specialityIds,
     cityIds,
+    skillIds: uniquePositiveIds(request?.skillIds),
+    paid,
+    salary: paid ? request?.salary ?? null : null,
+    paperwork: request?.paperwork || null,
+    engagement: request?.engagement || null,
+    weeklyLoad: request?.weeklyLoad || null,
+    cityDoesNotMatter,
+    payPeriod: paid ? request?.payPeriod || null : null,
+    salaryTax: paid ? request?.salaryTax || null : null,
   };
 }
