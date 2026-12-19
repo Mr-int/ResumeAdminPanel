@@ -15,6 +15,7 @@ export function emptyRecruitmentForm() {
     publishedTo: '',
     specialityIds: [],
     cityIds: [],
+    recruiterId: '',
   };
 }
 
@@ -36,6 +37,7 @@ export function formFromRequest(row) {
     publishedTo: fromApiDateTime(row?.publishedTo),
     specialityIds: (row?.specialityIds ?? []).map(Number).filter((id) => Number.isFinite(id)),
     cityIds: (row?.cityIds ?? []).map(Number).filter((id) => Number.isFinite(id)),
+    recruiterId: row?.recruiterId ?? '',
   };
 }
 
@@ -62,7 +64,8 @@ export function payloadFromForm(form, request) {
   const publishedFrom = toApiDateTime(form.publishedFrom);
   const publishedTo = toApiDateTime(form.publishedTo);
 
-  if (!companyName) throw new Error('Укажите название компании');
+  const recruiterId = String(form.recruiterId || request?.recruiterId || '').trim();
+  if (!recruiterId && !companyName) throw new Error('Укажите название компании');
   if (!tasks || !qualificationRequirements || !workConditions) {
     throw new Error('Заполните задачи, требования и условия работы');
   }
@@ -81,8 +84,8 @@ export function payloadFromForm(form, request) {
   if (form.readyToRequestStudents === 'no') readyToRequestStudents = false;
 
   const paid = request?.paid === true;
-  return {
-    companyName,
+  const payload = {
+    companyName: companyName || null,
     tasks,
     qualificationRequirements,
     workConditions,
@@ -105,4 +108,6 @@ export function payloadFromForm(form, request) {
     payPeriod: paid ? request?.payPeriod || null : null,
     salaryTax: paid ? request?.salaryTax || null : null,
   };
+  if (!request && recruiterId) payload.recruiterId = recruiterId;
+  return payload;
 }

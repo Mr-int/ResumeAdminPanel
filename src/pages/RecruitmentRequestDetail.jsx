@@ -296,7 +296,7 @@ export function RecruitmentRequestDetail() {
   const archived = request.status === 'ARCHIVED';
   const accepted = responses.filter((row) => row.status === 'ACCEPTED').length;
   const companyHint = request.recruiterId
-    ? 'В списке имя компании берётся из карточки работодателя. Название всё равно нужно указать при сохранении.'
+    ? 'Можно не заполнять: в списке будет компания из карточки работодателя.'
     : null;
   const employerName = employer
     ? [employer.lastName, employer.firstName, employer.middleName].filter(Boolean).join(' ')

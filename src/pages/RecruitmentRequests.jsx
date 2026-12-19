@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import * as recruitmentApi from '../api/recruitmentRequests.js';
+import { listRecruiterAccounts } from '../api/accountApprovals.js';
 import { listAllCities } from '../api/cities.js';
 import { getSpecialityOptions } from '../lib/referenceCache.js';
 import { emptyRecruitmentForm, payloadFromForm } from '../lib/recruitmentRequestForm.js';
@@ -39,12 +40,42 @@ function namesOf(ids, options) {
   return names.length ? names.join(', ') : '—';
 }
 
+function employerLabel(row) {
+  const name = [row.lastName, row.firstName, row.middleName].filter(Boolean).join(' ');
+  const company = row.companyName?.trim();
+  if (company && name) return `${company} · ${name}`;
+  return company || name || row.username || 'Работодатель';
+}
+
+async function loadApprovedRecruiters() {
+  const all = [];
+  let page = 0;
+  for (;;) {
+    const { data } = await listRecruiterAccounts({
+      page,
+      size: 100,
+      accountStatus: 'APPROVED',
+    });
+    const rows = data?.data ?? [];
+    for (const row of rows) {
+      if (row?.recruiterId) all.push(row);
+    }
+    const totalPages = data?.totalPages ?? 1;
+    if (page + 1 >= totalPages || rows.length === 0) break;
+    page += 1;
+    if (page > 500) break;
+  }
+  return all;
+}
+
 export function RecruitmentRequests() {
+  const navigate = useNavigate();
   const [status, setStatus] = useState('');
   const [page, setPage] = useState(0);
   const [data, setData] = useState(null);
   const [specialities, setSpecialities] = useState([]);
   const [cities, setCities] = useState([]);
+  const [employers, setEmployers] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [msg, setMsg] = useState(null);
@@ -76,15 +107,43 @@ export function RecruitmentRequests() {
     load();
   }, [load]);
 
+  useEffect(() => {
+    if (!creating) return undefined;
+    let active = true;
+    loadApprovedRecruiters()
+      .then((rows) => {
+        if (active) setEmployers(rows);
+      })
+      .catch(() => {
+        if (active) setEmployers([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, [creating]);
+
+  function pickEmployer(recruiterId) {
+    const employer = employers.find((row) => String(row.recruiterId) === String(recruiterId));
+    setForm((prev) => ({
+      ...prev,
+      recruiterId: recruiterId || '',
+      companyName: recruiterId ? employer?.companyName ?? '' : prev.companyName,
+    }));
+  }
+
   async function handleCreate(e) {
     e.preventDefault();
     setMsg(null);
     setSaving(true);
     try {
       const body = payloadFromForm(form);
-      await recruitmentApi.createRecruitmentRequest(body);
+      const { data: created } = await recruitmentApi.createRecruitmentRequest(body);
       setForm(emptyRecruitmentForm());
       setCreating(false);
+      if (created?.id) {
+        navigate(`/recruitment-requests/${created.id}`);
+        return;
+      }
       setMsg({ type: 'ok', text: 'Заявка создана' });
       if (page === 0 && !status) {
         await load();
@@ -111,18 +170,38 @@ export function RecruitmentRequests() {
 
       <div className="panel panel--accent">
         <div className="projects-admin__panel-head">
-          <h2 className="panel__title">Своя заявка</h2>
+          <h2 className="panel__title">Новая заявка</h2>
           <button type="button" className="btn btn--ghost" onClick={() => setCreating((v) => !v)}>
             {creating ? 'Скрыть форму' : 'Новая заявка'}
           </button>
         </div>
         {creating ? (
           <form onSubmit={handleCreate}>
+            <div className="field">
+              <label htmlFor="rr-create-employer">Работодатель</label>
+              <select
+                id="rr-create-employer"
+                value={form.recruiterId}
+                onChange={(e) => pickEmployer(e.target.value)}
+              >
+                <option value="">Своя заявка администратора</option>
+                {employers.map((row) => (
+                  <option key={row.recruiterId} value={row.recruiterId}>
+                    {employerLabel(row)}
+                  </option>
+                ))}
+              </select>
+            </div>
             <RecruitmentRequestForm
               form={form}
               onChange={setForm}
               specialities={specialities}
               cities={cities}
+              companyHint={
+                form.recruiterId
+                  ? 'Можно не заполнять: в ответе будет компания из карточки работодателя.'
+                  : null
+              }
               idPrefix="rr-create"
             />
             <button type="submit" className="btn btn--primary" disabled={saving} style={{ marginTop: '0.75rem' }}>
