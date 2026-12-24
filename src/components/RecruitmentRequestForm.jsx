@@ -23,7 +23,7 @@ export function RecruitmentRequestForm({
         <label htmlFor={`${idPrefix}-company`}>Компания</label>
         <input
           id={`${idPrefix}-company`}
-          required
+          required={!form.recruiterId}
           disabled={disabled}
           value={form.companyName}
           onChange={(e) => set({ companyName: e.target.value })}

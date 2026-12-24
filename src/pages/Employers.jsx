@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import * as accountApi from '../api/accountApprovals.js';
 import { useDebouncedValue } from '../hooks/useDebouncedValue.js';
 import { PageHeader } from '../components/ui/PageHeader.jsx';
@@ -293,6 +294,7 @@ export function Employers() {
                       <SortHeader label="Дата" sortKey="date" sort={sort} onSort={handleSort} />
                     </th>
                     <th />
+                    <th />
                   </tr>
                 </thead>
                 <tbody>
@@ -323,6 +325,19 @@ export function Employers() {
                           </StatusBadge>
                         </td>
                         <td style={{ fontSize: '0.8rem' }}>{row.createdAt ? String(row.createdAt).replace('T', ' ').slice(0, 16) : '—'}</td>
+                        <td style={{ whiteSpace: 'nowrap' }}>
+                          {row.recruiterId ? (
+                            <Link
+                              className="btn btn--ghost btn--small"
+                              to={`/employers/${row.recruiterId}`}
+                              style={{ textDecoration: 'none' }}
+                            >
+                              Открыть
+                            </Link>
+                          ) : (
+                            '—'
+                          )}
+                        </td>
                         <td style={{ whiteSpace: 'nowrap' }}>
                           {pending ? (
                             <>

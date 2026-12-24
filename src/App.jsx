@@ -11,6 +11,7 @@ import { Cities } from './pages/Cities.jsx';
 import { Companies } from './pages/Companies.jsx';
 import { Students } from './pages/Students.jsx';
 import { Employers } from './pages/Employers.jsx';
+import { EmployerDetail } from './pages/EmployerDetail.jsx';
 import { StudentMail } from './pages/StudentMail.jsx';
 import { RecruiterRegistrations } from './pages/RecruiterRegistrations.jsx';
 import { RecruitmentRequests } from './pages/RecruitmentRequests.jsx';
@@ -94,6 +95,7 @@ export default function App() {
             />
             <Route path="/students" element={<Students />} />
             <Route path="/employers" element={<Employers />} />
+            <Route path="/employers/:id" element={<EmployerDetail />} />
             <Route path="/recruitment-requests" element={<RecruitmentRequests />} />
             <Route path="/recruitment-requests/:id" element={<RecruitmentRequestDetail />} />
             <Route path="/mail" element={<StudentMail />} />

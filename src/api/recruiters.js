@@ -43,3 +43,13 @@ export function patchRecruiter(id, body) {
 export function deleteRecruiter(id) {
   return apiFetch(`/recruiter/${id}`, { method: 'DELETE' });
 }
+
+export function uploadRecruiterPhoto(id, file) {
+  const body = new FormData();
+  body.append('avatarFile', file);
+  return apiFetch(`/recruiter/photo/${id}`, { method: 'POST', body });
+}
+
+export function deleteRecruiterPhoto(id) {
+  return apiFetch(`/recruiter/photo/${id}`, { method: 'DELETE' });
+}
