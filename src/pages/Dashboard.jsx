@@ -16,6 +16,7 @@ const QUICK_LINKS = [
 const STATUS_CARDS = [
   { id: 'APPROVED', label: 'Одобрен' },
   { id: 'PENDING_APPROVAL', label: 'На модерации' },
+  { id: 'IN_REVISION', label: 'Доработка' },
   { id: 'REJECTED', label: 'Отклонён' },
 ];
 
@@ -38,6 +39,7 @@ function countByStatus(students, approvals) {
   const buckets = {
     APPROVED: { total: 0, gaps: 0 },
     PENDING_APPROVAL: { total: 0, gaps: 0 },
+    IN_REVISION: { total: 0, gaps: 0 },
     REJECTED: { total: 0, gaps: 0 },
   };
   for (const student of students) {

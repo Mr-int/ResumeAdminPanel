@@ -53,7 +53,7 @@ jobs:
         uses: appleboy/ssh-action@v1.2.2
         with:
           host: ${{ secrets.VPS_HOST }}
-          username: ${{ secrets.VPS_USER }}
+          username: ${{ secrets.VPS_USER_TEST }}
           key: ${{ secrets.VPS_SSH_KEY_TEST }}
           port: ${{ vars.VPS_PORT_TEST }}
           script: |

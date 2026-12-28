@@ -14,12 +14,13 @@ function formatField(value) {
   return String(value);
 }
 
-function IdValue({ value, onFilter }) {
+function IdValue({ value, label, onFilter }) {
   if (!value) return '—';
-  if (!onFilter) return value;
+  const text = label || value;
+  if (!onFilter) return text;
   return (
     <button type="button" className="btn btn--ghost btn--small" onClick={() => onFilter(String(value))}>
-      {value}
+      {text}
     </button>
   );
 }
@@ -28,6 +29,7 @@ export function AnalyticsEventList({
   events,
   showStudentLink = false,
   records,
+  userNames,
   onFilterUser,
   onFilterSession,
 }) {
@@ -62,7 +64,14 @@ export function AnalyticsEventList({
               </span>
             </button>
             <p className="event-row__ids">
-              <span>Пользователь: <IdValue value={event.userId} onFilter={onFilterUser} /></span>
+              <span>
+                Пользователь:{' '}
+                <IdValue
+                  value={event.userId}
+                  label={event.userId ? userNames?.get(String(event.userId)) : null}
+                  onFilter={onFilterUser}
+                />
+              </span>
               <span>Сессия: <IdValue value={event.sessionId} onFilter={onFilterSession} /></span>
             </p>
             {open ? (

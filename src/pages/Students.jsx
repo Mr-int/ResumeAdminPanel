@@ -28,7 +28,7 @@ import {
   studentUserId,
 } from '../lib/studentAccount.js';
 
-const STATUS_QUERY = new Set(['APPROVED', 'PENDING_APPROVAL', 'REJECTED']);
+const STATUS_QUERY = new Set(['APPROVED', 'PENDING_APPROVAL', 'IN_REVISION', 'REJECTED']);
 
 function statusesFromSearch(params) {
   const raw = params.get('status');
