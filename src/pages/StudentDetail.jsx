@@ -29,6 +29,7 @@ import { DateField } from '../components/ui/DateTimeField.jsx';
 import { StatusBadge } from '../components/ui/StatusBadge.jsx';
 import { StudentEventFeed } from '../components/StudentEventFeed.jsx';
 import { ProfileChanges } from '../components/ProfileChanges.jsx';
+import { PublishedStudentProfile } from '../components/PublishedStudentProfile.jsx';
 import * as accountApi from '../api/accountApprovals.js';
 import { studentResumeUrl } from '../config.js';
 import { ACCOUNT_STATUS_LABELS, labelOf } from '../lib/labels.js';
@@ -705,6 +706,10 @@ export function StudentDetail() {
           />
         ) : null}
       </div>
+
+      {accountStatus === 'IN_REVISION' ? (
+        <PublishedStudentProfile studentId={id} companies={companyOptions} />
+      ) : null}
 
       <div className="panel">
         <h2 className="panel__title">Профиль</h2>
