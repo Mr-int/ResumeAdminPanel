@@ -16,7 +16,10 @@ export function analyticsFunnel(body) {
 }
 
 export function listEvents(body) {
-  return apiFetch('/admin/analytics/events', { method: 'POST', json: body });
+  const json = { ...(body ?? {}) };
+  if (!json.userId) delete json.userId;
+  if (!json.sessionId) delete json.sessionId;
+  return apiFetch('/admin/analytics/events', { method: 'POST', json });
 }
 
 export async function listStudentEvents(studentId, from, to) {

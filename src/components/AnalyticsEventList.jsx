@@ -14,7 +14,23 @@ function formatField(value) {
   return String(value);
 }
 
-export function AnalyticsEventList({ events, showStudentLink = false, records }) {
+function IdValue({ value, onFilter }) {
+  if (!value) return '—';
+  if (!onFilter) return value;
+  return (
+    <button type="button" className="btn btn--ghost btn--small" onClick={() => onFilter(String(value))}>
+      {value}
+    </button>
+  );
+}
+
+export function AnalyticsEventList({
+  events,
+  showStudentLink = false,
+  records,
+  onFilterUser,
+  onFilterSession,
+}) {
   const [openId, setOpenId] = useState(null);
   if (!events?.length) {
     return <p className="page__lead" style={{ margin: 0 }}>За период событий нет.</p>;
@@ -45,6 +61,10 @@ export function AnalyticsEventList({ events, showStudentLink = false, records })
                 <span className="event-row__path">{event.path || '—'}</span>
               </span>
             </button>
+            <p className="event-row__ids">
+              <span>Пользователь: <IdValue value={event.userId} onFilter={onFilterUser} /></span>
+              <span>Сессия: <IdValue value={event.sessionId} onFilter={onFilterSession} /></span>
+            </p>
             {open ? (
               <div className="event-row__detail">
                 {showStudentLink && studentId ? (

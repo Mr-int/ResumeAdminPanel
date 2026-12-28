@@ -4,6 +4,7 @@ import { LoadingBlock } from '../components/ui/LoadingBlock.jsx';
 import { PageHeader } from '../components/ui/PageHeader.jsx';
 import { AnalyticsEventList } from '../components/AnalyticsEventList.jsx';
 import * as analyticsApi from '../api/analytics.js';
+import { isValidUuid } from '../utils/studentId.js';
 import {
   EVENT_FILTERS,
   defaultAnalyticsPeriod,
@@ -18,9 +19,20 @@ function periodBody(period) {
   return { from, to };
 }
 
+function optionalUuid(value, label) {
+  const raw = String(value ?? '').trim();
+  if (!raw) return undefined;
+  if (!isValidUuid(raw)) {
+    throw new Error(`Некорректный ${label}`);
+  }
+  return raw;
+}
+
 export function Analytics() {
   const [period, setPeriod] = useState(defaultAnalyticsPeriod);
   const [eventType, setEventType] = useState('');
+  const [userId, setUserId] = useState('');
+  const [sessionId, setSessionId] = useState('');
   const [page, setPage] = useState(0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
@@ -29,10 +41,19 @@ export function Analytics() {
   const [paths, setPaths] = useState([]);
   const [eventsPage, setEventsPage] = useState(null);
 
-  async function load(nextPage = 0, nextType = eventType) {
+  async function load(nextPage = 0, nextType = eventType, nextUserId = userId, nextSessionId = sessionId) {
     const windowRange = periodBody(period);
     if (!windowRange) {
       setError('Конец периода должен быть позже начала.');
+      return;
+    }
+    let filterUserId;
+    let filterSessionId;
+    try {
+      filterUserId = optionalUuid(nextUserId, 'ID пользователя');
+      filterSessionId = optionalUuid(nextSessionId, 'ID сессии');
+    } catch (e) {
+      setError(e.message);
       return;
     }
     setLoading(true);
@@ -45,6 +66,8 @@ export function Analytics() {
         analyticsApi.listEvents({
           ...windowRange,
           eventType: nextType || undefined,
+          userId: filterUserId,
+          sessionId: filterSessionId,
           page: nextPage,
           size: 20,
         }),
@@ -67,6 +90,16 @@ export function Analytics() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  function filterByUser(nextUserId) {
+    setUserId(nextUserId);
+    load(0, eventType, nextUserId, sessionId);
+  }
+
+  function filterBySession(nextSessionId) {
+    setSessionId(nextSessionId);
+    load(0, eventType, userId, nextSessionId);
+  }
+
   const maxCount = funnel.reduce((max, row) => Math.max(max, row.count || 0), 0);
   const totalPages = eventsPage?.totalPages ?? 0;
   const events = eventsPage?.data ?? [];
@@ -82,7 +115,7 @@ export function Analytics() {
         className="panel"
         onSubmit={(event) => {
           event.preventDefault();
-          load(0, eventType);
+          load(0, eventType, userId, sessionId);
         }}
       >
         <div className="form-row">
@@ -110,6 +143,24 @@ export function Analytics() {
               ))}
             </select>
           </div>
+          <div className="field">
+            <label htmlFor="analytics-user">Пользователь</label>
+            <input
+              id="analytics-user"
+              value={userId}
+              onChange={(event) => setUserId(event.target.value)}
+              placeholder="UUID пользователя"
+            />
+          </div>
+          <div className="field">
+            <label htmlFor="analytics-session">Сессия</label>
+            <input
+              id="analytics-session"
+              value={sessionId}
+              onChange={(event) => setSessionId(event.target.value)}
+              placeholder="UUID сессии"
+            />
+          </div>
           <button type="submit" className="btn btn--primary" disabled={loading}>
             Показать
           </button>
@@ -124,11 +175,23 @@ export function Analytics() {
           <p className="stat-card__value">{population?.totalUsers ?? '…'}</p>
         </div>
         <div className="stat-card">
-          <p className="stat-card__label">Студенты</p>
+          <p className="stat-card__label">Роль: студенты</p>
+          <p className="stat-card__value">{population?.usersStudent ?? '…'}</p>
+        </div>
+        <div className="stat-card">
+          <p className="stat-card__label">Роль: работодатели</p>
+          <p className="stat-card__value">{population?.usersRecruiter ?? '…'}</p>
+        </div>
+        <div className="stat-card">
+          <p className="stat-card__label">Роль: админы</p>
+          <p className="stat-card__value">{population?.usersAdmin ?? '…'}</p>
+        </div>
+        <div className="stat-card">
+          <p className="stat-card__label">Карточки студентов</p>
           <p className="stat-card__value">{population?.totalStudents ?? '…'}</p>
         </div>
         <div className="stat-card">
-          <p className="stat-card__label">Работодатели</p>
+          <p className="stat-card__label">Карточки работодателей</p>
           <p className="stat-card__value">{population?.totalRecruiters ?? '…'}</p>
         </div>
         <div className="stat-card">
@@ -194,7 +257,12 @@ export function Analytics() {
       <section className="panel">
         <h2 className="panel__title">Журнал</h2>
         {loading ? <LoadingBlock text="Загрузка журнала…" /> : (
-          <AnalyticsEventList events={events} showStudentLink />
+          <AnalyticsEventList
+            events={events}
+            showStudentLink
+            onFilterUser={filterByUser}
+            onFilterSession={filterBySession}
+          />
         )}
         <div className="pager">
           <span>
@@ -206,7 +274,7 @@ export function Analytics() {
               type="button"
               className="btn btn--ghost"
               disabled={loading || page <= 0}
-              onClick={() => load(page - 1, eventType)}
+              onClick={() => load(page - 1, eventType, userId, sessionId)}
             >
               Назад
             </button>
@@ -214,7 +282,7 @@ export function Analytics() {
               type="button"
               className="btn btn--ghost"
               disabled={loading || !totalPages || page >= totalPages - 1}
-              onClick={() => load(page + 1, eventType)}
+              onClick={() => load(page + 1, eventType, userId, sessionId)}
             >
               Вперёд
             </button>

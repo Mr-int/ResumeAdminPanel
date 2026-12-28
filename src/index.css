@@ -2568,6 +2568,21 @@ table.data .cell-mono {
   word-break: break-all;
 }
 
+.event-row__ids {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+  margin: 0;
+  padding: 0 0.9rem 0.7rem 10.25rem;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
+
+.event-row__ids .btn {
+  font-size: 0.75rem;
+  word-break: break-all;
+}
+
 .event-row__detail {
   padding: 0 0.9rem 0.8rem 10.25rem;
 }
@@ -2604,6 +2619,7 @@ table.data .cell-mono {
   }
 
   .event-row__main,
+  .event-row__ids,
   .event-row__detail {
     display: block;
     padding-left: 0.9rem;
